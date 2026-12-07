@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRANK DIAMONDS | Recargas Free Fire LATAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+:root{--bg:#050608;--blue:#1f6bff;--ice:#5ee1ff;--red:#ff2a4d;--silver:#c9d3e3;--txt:#f4f7ff;--line:rgba(110,170,255,.18)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:Rajdhani,system-ui,sans-serif;font-size:17px;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,.logo b{font-family:Orbitron,Rajdhani,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(600px 400px at 15% 10%,rgba(31,107,255,.35),transparent 60%),
+ radial-gradient(500px 400px at 90% 80%,rgba(255,42,77,.22),transparent 60%),
+ linear-gradient(rgba(94,225,255,.05) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(90deg,rgba(94,225,255,.05) 1px,transparent 1px) 0 0/48px 48px;animation:drift 18s linear infinite}
+@keyframes drift{to{background-position:0 0,0 0,48px 48px,48px 48px}}
+.gem{position:fixed;z-index:-1;opacity:.5;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-30px) rotate(12deg)}}
+.glass{background:rgba(255,255,255,.04);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:18px}
+.edge{position:relative}
+.edge:before{content:"";position:absolute;inset:-1px;border-radius:19px;padding:1px;background:conic-gradient(from var(--a),transparent 0 70%,var(--ice),var(--blue),transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;pointer-events:none}
+@keyframes spin{to{--a:360deg}}
+.logo{display:flex;align-items:center;gap:10px}
+.logo b{font-size:20px;letter-spacing:.12em;background:linear-gradient(90deg,#fff,var(--ice),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{color:var(--red);font-weight:700;letter-spacing:.3em;display:block;font-size:11px}
+button,input,select{font:inherit;color:inherit}
+.btn{border:0;cursor:pointer;padding:12px 22px;border-radius:12px;font-weight:700;letter-spacing:.05em;background:linear-gradient(135deg,var(--blue),#0b3fc0);box-shadow:0 0 24px rgba(31,107,255,.5);transition:.25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 38px rgba(94,225,255,.7)}
+.btn.red{background:linear-gradient(135deg,var(--red),#a3102a);box-shadow:0 0 24px rgba(255,42,77,.4)}
+.btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:wait}
+input,select{width:100%;padding:13px 14px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid var(--line);outline:0;margin-bottom:12px}
+input:focus,select:focus{border-color:var(--ice);box-shadow:0 0 0 3px rgba(94,225,255,.18)}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.hero{max-width:440px;width:100%;text-align:center}
+.hero svg.big{width:120px;filter:drop-shadow(0 0 30px var(--ice));animation:float 6s ease-in-out infinite}
+.hero h1{font-size:clamp(30px,8vw,44px);letter-spacing:.1em;margin:10px 0 6px}
+.hero p{color:var(--silver);margin-bottom:22px}
+.card{padding:24px;text-align:left}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1}
+.wa{display:block;margin-top:14px;text-align:center;text-decoration:none;color:var(--silver);padding:12px;border:1px solid var(--line);border-radius:12px}
+.wa:hover{border-color:#25d366;color:#fff}
+#app{display:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:rgba(5,6,8,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--silver);font-weight:600}
+nav button.on{background:rgba(31,107,255,.25);color:#fff}
+.bal{padding:8px 16px;border-radius:999px;border:1px solid var(--line);font-weight:700;color:var(--ice);white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 80px}
+.banner{padding:30px;margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.banner h2{font-size:clamp(22px,5vw,32px)}
+.banner p{color:var(--silver)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.pack{padding:22px;text-align:center;transition:transform .2s;transform-style:preserve-3d;cursor:pointer}
+.pack svg{width:64px;margin-bottom:10px;filter:drop-shadow(0 0 14px var(--ice))}
+.pack h3{font-size:19px}
+.pack .pr{font-size:26px;font-weight:700;color:var(--ice);margin:8px 0 14px}
+.pack .pr small{color:var(--silver);font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--silver);font-weight:600}
+.tag{padding:3px 10px;border-radius:999px;font-size:14px;border:1px solid}
+.pendiente,.procesando{color:#ffc857}.completado,.aprobado{color:#4dffa6}.rechazado,.reembolsado{color:var(--red)}
+.scroll{overflow-x:auto;padding:8px 16px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:none;place-items:center;z-index:10;padding:18px}
+.modal.on{display:grid}
+.modal .card{max-width:420px;width:100%;animation:pop .3s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);padding:14px 22px;border-radius:14px;background:#0d1530;border:1px solid var(--ice);transition:.35s;z-index:20;max-width:90vw}
+#toast.on{transform:translateX(-50%)}
+#toast.err{border-color:var(--red)}
+.sec{margin:34px 0 14px;font-size:22px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee1ff"/><stop offset=".6" stop-color="#1f6bff"/><stop offset="1" stop-color="#0a2a8a"/></linearGradient>
+<symbol id="d" viewBox="0 0 64 64"><path d="M16 8h32l12 16-28 34L4 24z" fill="url(#g)"/><path d="M4 24h56M22 8l10 50M42 8L32 58M16 8l8 16M48 8l-8 16" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" fill="none"/><path d="M16 8h32l-8 16H24z" fill="#fff" fill-opacity=".25"/></symbol></defs></svg>
+<svg class="gem" style="left:6%;top:62%;width:70px"><use href="#d"/></svg>
+<svg class="gem" style="right:8%;top:14%;width:48px;animation-delay:-3s"><use href="#d"/></svg>
+
+<section id="auth">
+ <div class="hero">
+  <svg class="big" viewBox="0 0 64 64"><use href="#d"/></svg>
+  <h1>FRANK DIAMONDS</h1>
+  <p>Recargas de Free Fire para LATAM. Entra para ver el catalogo y tu saldo.</p>
+  <div class="glass edge card">
+   <div class="tabs"><button class="btn" id="tl">Iniciar sesion</button><button class="btn ghost" id="tr">Crear cuenta</button></div>
+   <form id="af">
+    <input id="un" placeholder="Nombre de usuario" autocomplete="username" style="display:none">
+    <input id="em" type="email" placeholder="Correo electronico" required autocomplete="email">
+    <input id="pw" type="password" placeholder="Contrasena (minimo 8 caracteres)" required minlength="8" autocomplete="current-password">
+    <input id="pw2" type="password" placeholder="Repite la contrasena" style="display:none">
+    <label id="tc" style="display:none;font-size:15px;color:var(--silver);margin-bottom:12px"><input type="checkbox" id="tck" style="width:auto;margin:0 8px 0 0">Acepto los terminos y condiciones</label>
+    <button class="btn" style="width:100%" id="go">Entrar</button>
+   </form>
+   <a class="wa" id="wa" href="#" target="_blank" rel="noopener">GRUPO OFICIAL DE WHATSAPP</a>
+  </div>
+ </div>
+</section>
+
+<div id="app">
+ <header>
+  <div class="logo"><svg width="34" height="34"><use href="#d"/></svg><div><b>FRANK DIAMONDS</b><small>LATAM</small></div></div>
+  <nav id="nav"></nav>
+  <div style="display:flex;gap:10px;align-items:center"><span class="bal" id="bal"></span><button class="btn ghost" id="out" style="padding:8px 14px">Salir</button></div>
+ </header>
+ <main id="main"></main>
+</div>
+
+<div class="modal" id="m"><div class="glass edge card" id="mc"></div></div>
+<div id="toast"></div>
+
+<script>
+// 1) Pega aqui los datos de tu proyecto: Supabase > Project Settings > API
+const SUPABASE_URL = "https://gomrwofqkndnokenhrhl.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_4-E9s-U28x5pd4OP9qyRwA_y3t_WCiV";
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toFixed(2);
+let me = null, view = "tienda", mode = "login";
+
+function toast(t, err) { const e = $("#toast"); e.textContent = t; e.className = "on" + (err ? " err" : ""); clearTimeout(toast.t); toast.t = setTimeout(() => e.className = "", 3500); }
+function modal(html) { $("#mc").innerHTML = html; $("#m").classList.add("on"); }
+function closeModal() { $("#m").classList.remove("on"); }
+$("#m").onclick = e => { if (e.target.id === "m") closeModal(); };
+
+// ---- Auth ----
+function setMode(m) {
+  mode = m; const r = m === "reg";
+  $("#un").style.display = $("#pw2").style.display = $("#tc").style.display = r ? "" : "none";
+  $("#tl").className = "btn" + (r ? " ghost" : ""); $("#tr").className = "btn" + (r ? "" : " ghost");
+  $("#go").textContent = r ? "Crear cuenta" : "Entrar";
+  $("#pw").autocomplete = r ? "new-password" : "current-password";
+}
+$("#tl").onclick = () => setMode("login"); $("#tr").onclick = () => setMode("reg");
+$("#af").onsubmit = async e => {
+  e.preventDefault(); const b = $("#go"); b.disabled = true;
+  const email = $("#em").value.trim(), password = $("#pw").value;
+  let r;
+  if (mode === "reg") {
+    if (password !== $("#pw2").value) { toast("Las contrasenas no coinciden", 1); b.disabled = false; return; }
+    if (!$("#tck").checked) { toast("Debes aceptar los terminos", 1); b.disabled = false; return; }
+    r = await sb.auth.signUp({ email, password, options: { data: { username: $("#un").value.trim() } } });
+    if (!r.error && !r.data.session) toast("Revisa tu correo para verificar la cuenta");
+  } else r = await sb.auth.signInWithPassword({ email, password });
+  if (r.error) toast(r.error.message, 1);
+  b.disabled = false;
+};
+$("#out").onclick = () => sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_, s) => { setTimeout(() => boot(s), 0); });
+sb.from("settings").select("value").eq("key", "whatsapp").maybeSingle().then(r => { if (r.data) $("#wa").href = r.data.value; });
+
+async function boot(session) {
+  if (!session) { me = null; $("#app").style.display = "none"; $("#auth").style.display = "grid"; return; }
+  const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  me = data; if (!me) return;
+  $("#auth").style.display = "none"; $("#app").style.display = "block";
+  const tabs = [["tienda", "Tienda"], ["billetera", "Billetera"], ["pedidos", "Mis pedidos"]];
+  if (me.role === "admin") tabs.push(["admin", "Administracion"]);
+  $("#nav").innerHTML = tabs.map(t => `<button data-v="${t[0]}">${t[1]}</button>`).join("");
+  $("#nav").onclick = e => { if (e.target.dataset.v) go(e.target.dataset.v); };
+  go(view);
+}
+async function refreshBal() {
+  const { data } = await sb.from("profiles").select("credits").eq("id", me.id).single();
+  me.credits = data.credits; $("#bal").textContent = fmt(me.credits) + " CREDITOS";
+}
+function go(v) {
+  view = v;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  refreshBal(); ({ tienda, billetera, pedidos, admin })[v]();
+}
+
+// ---- Tienda ----
+async function tienda() {
+  const { data } = await sb.from("products").select("*").eq("active", true).order("sort");
+  $("#main").innerHTML = `
+  <div class="glass edge banner"><div><h2>Hola, ${esc(me.username)}</h2><p>Recarga Free Fire en minutos. Elige un paquete e ingresa tu ID de jugador.</p></div>
+  <button class="btn red" onclick="go('billetera')">Depositar creditos</button></div>
+  <h2 class="sec">Free Fire - Diamantes LATAM</h2>
+  <div class="grid">${(data || []).map(p => `
+   <div class="glass pack" data-id="${p.id}"><svg viewBox="0 0 64 64"><use href="#d"/></svg>
+   <h3>${esc(p.name)}</h3><div class="pr">${fmt(p.price)} <small>CREDITOS</small></div>
+   <button class="btn" style="width:100%" onclick="buy('${p.id}','${esc(p.name)}',${p.price})">Comprar</button></div>`).join("") || "<p>No hay productos activos.</p>"}</div>`;
+  document.querySelectorAll(".pack").forEach(c => {
+    c.onmousemove = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateY(-4px)`; };
+    c.onmouseleave = () => c.style.transform = "";
+  });
+}
+function buy(id, name, price) {
+  modal(`<h3>Confirmar compra</h3><p style="margin:10px 0;color:var(--silver)">${name} por ${fmt(price)} creditos. Tu saldo: ${fmt(me.credits)}.</p>
+  <input id="pid" placeholder="ID de jugador de Free Fire" inputmode="numeric">
+  <p style="color:var(--silver);font-size:15px;margin-bottom:14px">Revisa bien el ID. Las recargas entregadas no se pueden revertir.</p>
+  <div style="display:flex;gap:10px"><button class="btn" id="ok" style="flex:1">Pagar con creditos</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+  $("#ok").onclick = async () => {
+    $("#ok").disabled = true;
+    const { error } = await sb.rpc("create_order", { p_product: id, p_player: $("#pid").value });
+    $("#ok").disabled = false;
+    if (error) return toast(error.message, 1);
+    closeModal(); toast("Pedido creado. Lo veras en Mis pedidos"); go("pedidos");
+  };
+}
+
+// ---- Billetera ----
+async function billetera() {
+  const [{ data: dep }, { data: tx }, { data: st }] = await Promise.all([
+    sb.from("deposits").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(20),
+    sb.from("wallet_tx").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(20),
+    sb.from("settings").select("value").eq("key", "deposit_info").maybeSingle()]);
+  $("#main").innerHTML = `
+  <div class="glass edge banner"><div><h2>${fmt(me.credits)} CREDITOS</h2><p>1 credito = 1 USDT. Tu saldo se acredita cuando se verifica el pago.</p></div>
+  <button class="btn red" id="dp">Depositar creditos</button></div>
+  <p style="color:var(--silver)">${esc(st?.value || "")}</p>
+  <h2 class="sec">Depositos</h2>${tbl(["Fecha", "Metodo", "Monto", "Estado"], (dep || []).map(d => [dt(d.created_at), d.method, fmt(d.amount), tag(d.status)]))}
+  <h2 class="sec">Movimientos</h2>${tbl(["Fecha", "Tipo", "Monto", "Saldo"], (tx || []).map(t => [dt(t.created_at), t.kind, fmt(t.amount), fmt(t.balance_after)]))}`;
+  $("#dp").onclick = () => {
+    modal(`<h3>Depositar creditos</h3><select id="dm" style="margin-top:12px"><option>USDT BEP20</option><option>CUP</option><option>Saldo movil</option></select>
+    <input id="da" type="number" min="1" step="0.01" placeholder="Monto en creditos"><input id="dr" placeholder="Referencia o ID de transaccion">
+    <p style="color:var(--silver);font-size:15px;margin-bottom:14px">Se revisa a mano. No se acredita por capturas de pantalla.</p>
+    <div style="display:flex;gap:10px"><button class="btn" id="dok" style="flex:1">Enviar solicitud</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+    $("#dok").onclick = async () => {
+      const { error } = await sb.from("deposits").insert({ user_id: me.id, method: $("#dm").value, amount: $("#da").value, reference: $("#dr").value.trim() });
+      if (error) return toast(error.message, 1);
+      closeModal(); toast("Solicitud enviada, pendiente de revision"); billetera();
+    };
+  };
+}
+
+// ---- Pedidos ----
+async function pedidos() {
+  const { data } = await sb.from("orders").select("*,products(name)").eq("user_id", me.id).order("created_at", { ascending: false });
+  $("#main").innerHTML = `<h2 class="sec" style="margin-top:0">Mis pedidos</h2>` + tbl(["Fecha", "Producto", "ID jugador", "Precio", "Estado"],
+    (data || []).map(o => [dt(o.created_at), esc(o.products?.name), esc(o.player_id), fmt(o.price), tag(o.status)]));
+}
+
+// ---- Admin (solo propietario; el servidor lo valida con RLS) ----
+async function admin() {
+  const [{ data: dep }, { data: ord }] = await Promise.all([
+    sb.from("deposits").select("*,profiles(email)").order("created_at", { ascending: false }).limit(50),
+    sb.from("orders").select("*,products(name),profiles(email)").order("created_at", { ascending: false }).limit(50)]);
+  $("#main").innerHTML = `<h2 class="sec" style="margin-top:0">Depositos</h2>` +
+   tbl(["Cliente", "Metodo", "Monto", "Referencia", "Estado", ""], (dep || []).map(d => [esc(d.profiles?.email), d.method, fmt(d.amount), esc(d.reference), tag(d.status),
+    d.status === "pendiente" ? `<button class="btn" style="padding:6px 12px" onclick="dec('${d.id}',true)">Aprobar</button> <button class="btn red" style="padding:6px 12px" onclick="dec('${d.id}',false)">Rechazar</button>` : ""])) +
+   `<h2 class="sec">Pedidos</h2>` +
+   tbl(["Cliente", "Producto", "ID jugador", "Estado", ""], (ord || []).map(o => [esc(o.profiles?.email), esc(o.products?.name), esc(o.player_id), tag(o.status),
+    ["completado", "reembolsado"].includes(o.status) ? "" : `<select onchange="ost('${o.id}',this.value)" style="margin:0;padding:6px"><option value="">Cambiar</option><option>procesando</option><option>completado</option><option>rechazado</option><option>reembolsado</option></select>`]));
+}
+async function dec(id, ok) { const { error } = await sb.rpc("approve_deposit", { p_id: id, p_ok: ok }); error ? toast(error.message, 1) : (toast("Listo"), admin()); }
+async function ost(id, s) { if (!s) return; const { error } = await sb.rpc("set_order_status", { p_id: id, p_status: s }); error ? toast(error.message, 1) : (toast("Estado actualizado"), admin()); }
+
+// ---- Helpers ----
+const dt = d => new Date(d).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" });
+const tag = s => `<span class="tag ${s}">${s}</span>`;
+function tbl(h, rows) {
+  return `<div class="glass scroll"><table><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>${rows.length ? rows.map(r => `<tr>${r.map(c => `<td>${c ?? ""}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="${h.length}" style="color:var(--silver)">Aun no hay registros.</td></tr>`}</table></div>`;
+}
+</script>
+</body>
+</html>
