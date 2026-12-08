@@ -78,6 +78,13 @@ th{color:var(--silver);font-weight:600}
 #toast.err{border-color:var(--red)}
 .sec{margin:34px 0 14px;font-size:22px}
 html{overflow-x:hidden}
+.atabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px}.atabs .btn{padding:8px 14px;white-space:nowrap;font-size:14px;box-shadow:none}.atabs .on{background:linear-gradient(135deg,var(--blue),#0b3fc0);border-color:transparent}
+.note{padding:12px 16px;border-radius:14px;margin-bottom:16px;border:1px solid var(--ice);background:rgba(94,225,255,.08)}.note.red{border-color:var(--red);background:rgba(255,42,77,.1)}
+.vip{margin-top:12px}.vip b{font-family:Orbitron,sans-serif;font-size:14px;color:var(--ice)}.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);margin:6px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--ice));box-shadow:0 0 12px var(--ice);transition:width 1s}.vip small{color:var(--silver)}
+.pack{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#pc{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding:14px;margin-bottom:18px}.chart div{flex:1;text-align:center;font-size:12px;color:var(--silver)}.chart i{display:block;border-radius:6px 6px 0 0;background:linear-gradient(var(--ice),var(--blue));min-height:3px;box-shadow:0 0 10px rgba(94,225,255,.5);margin-bottom:4px}
+label{display:block;color:var(--silver);margin-bottom:6px;font-size:15px}
 @media(max-width:640px){
 body{font-size:15px}
 header{flex-wrap:wrap;padding:10px 12px;gap:8px}
@@ -129,6 +136,7 @@ html{-webkit-text-size-adjust:100%}
 </style>
 </head>
 <body>
+<canvas id="pc"></canvas>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee1ff"/><stop offset=".6" stop-color="#1f6bff"/><stop offset="1" stop-color="#0a2a8a"/></linearGradient>
 <symbol id="d" viewBox="0 0 64 64"><path d="M16 8h32l12 16-28 34L4 24z" fill="url(#g)"/><path d="M4 24h56M22 8l10 50M42 8L32 58M16 8l8 16M48 8l-8 16" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" fill="none"/><path d="M16 8h32l-8 16H24z" fill="#fff" fill-opacity=".25"/></symbol></defs></svg>
@@ -215,33 +223,47 @@ async function boot(session) {
   const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
   me = data; if (!me) return;
   $("#auth").style.display = "none"; $("#app").style.display = "block";
-  const tabs = [["tienda", "Tienda"], ["billetera", "Billetera"], ["pedidos", "Mis pedidos"]];
-  if (me.role === "admin") tabs.push(["admin", "Administracion"]);
+  const tabs = [["tienda", "Tienda"], ["billetera", "Billetera"], ["pedidos", "Pedidos"], ["perfil", "Perfil"]];
+  if (me.role === "admin") tabs.push(["admin", "Admin"]);
   $("#nav").innerHTML = tabs.map(t => `<button data-v="${t[0]}">${t[1]}</button>`).join("");
   $("#nav").onclick = e => { if (e.target.dataset.v) go(e.target.dataset.v); };
   go(view);
 }
 async function refreshBal() {
   const { data } = await sb.from("profiles").select("credits").eq("id", me.id).single();
-  me.credits = data.credits; $("#bal").textContent = fmt(me.credits) + " CREDITOS";
+  const from = Number(me.credits || 0), to = Number(data.credits); me.credits = to; const t0 = performance.now();
+  (function st(t) { const k = Math.min(1, (t - t0) / 700); $("#bal").textContent = fmt(from + (to - from) * k) + " CREDITOS"; if (k < 1) requestAnimationFrame(st); })(t0);
 }
 function go(v) {
   view = v;
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  refreshBal(); ({ tienda, billetera, pedidos, admin })[v]();
+  refreshBal(); ({ tienda, billetera, pedidos, perfil, admin })[v]();
 }
 
 // ---- Tienda ----
+const LV = [[0, "Bronce"], [20, "Plata"], [100, "Oro"], [300, "Diamante"]];
+async function vip() {
+  const { data } = await sb.from("orders").select("price,status").eq("user_id", me.id);
+  const sp = (data || []).filter(o => !["rechazado", "reembolsado"].includes(o.status)).reduce((a, o) => a + Number(o.price), 0);
+  let i = 0; LV.forEach((l, k) => { if (sp >= l[0]) i = k; }); const n = LV[i + 1];
+  return { sp, name: LV[i][1], next: n, pct: n ? Math.min(100, (sp - LV[i][0]) / (n[0] - LV[i][0]) * 100) : 100 };
+}
+const vipHtml = v => `<div class="vip"><b>Nivel ${v.name}</b><div class="bar"><i style="width:${v.pct}%"></i></div><small>${v.next ? `Te faltan ${fmt(v.next[0] - v.sp)} creditos para ${v.next[1]}` : "Nivel maximo alcanzado"}</small></div>`;
 async function tienda() {
-  const { data } = await sb.from("products").select("*").eq("active", true).order("sort");
+  const [{ data }, st, v] = await Promise.all([sb.from("products").select("*").eq("active", true).order("sort"), sb.from("settings").select("*"), vip()]);
+  const S = Object.fromEntries((st.data || []).map(x => [x.key, x.value]));
   $("#main").innerHTML = `
-  <div class="glass edge banner"><div><h2>Hola, ${esc(me.username)}</h2><p>Recarga Free Fire en minutos. Elige un paquete e ingresa tu ID de jugador.</p></div>
+  ${S.maintenance === "on" ? `<div class="note red">Tienda en mantenimiento. Las compras estan pausadas.</div>` : ""}
+  ${S.announcement ? `<div class="note">${esc(S.announcement)}</div>` : ""}
+  <div class="glass edge banner"><div><h2>Hola, ${esc(me.username)}</h2><p>Recarga Free Fire en minutos. Elige un paquete e ingresa tu ID de jugador.${Number(S.cashback) > 0 ? ` Cashback activo: ${esc(S.cashback)}% de vuelta en cada compra.` : ""}</p>${vipHtml(v)}</div>
   <button class="btn red" onclick="go('billetera')">Depositar creditos</button></div>
   <h2 class="sec">Free Fire - Diamantes LATAM</h2>
-  <div class="grid">${(data || []).map(p => `
-   <div class="glass pack" data-id="${p.id}"><svg viewBox="0 0 64 64"><use href="#d"/></svg>
+  <input id="q" placeholder="Buscar paquete (ej. 520)">
+  <div class="grid">${(data || []).map((p, i) => `
+   <div class="glass pack" data-n="${esc(p.name.toLowerCase())}" style="animation-delay:${i * 60}ms"><svg viewBox="0 0 64 64"><use href="#d"/></svg>
    <h3>${esc(p.name)}</h3><div class="pr">${fmt(p.price)} <small>CREDITOS</small></div>
    <button class="btn" style="width:100%" onclick="buy('${p.id}','${esc(p.name)}',${p.price})">Comprar</button></div>`).join("") || "<p>No hay productos activos.</p>"}</div>`;
+  $("#q").oninput = e => document.querySelectorAll(".pack").forEach(c => c.style.display = c.dataset.n.includes(e.target.value.toLowerCase()) ? "" : "none");
   document.querySelectorAll(".pack").forEach(c => {
     c.onmousemove = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateY(-4px)`; };
     c.onmouseleave = () => c.style.transform = "";
@@ -250,14 +272,15 @@ async function tienda() {
 function buy(id, name, price) {
   modal(`<h3>Confirmar compra</h3><p style="margin:10px 0;color:var(--silver)">${name} por ${fmt(price)} creditos. Tu saldo: ${fmt(me.credits)}.</p>
   <input id="pid" placeholder="ID de jugador de Free Fire" inputmode="numeric">
+  <input id="cp" placeholder="Cupon de descuento (opcional)" style="text-transform:uppercase">
   <p style="color:var(--silver);font-size:15px;margin-bottom:14px">Revisa bien el ID. Las recargas entregadas no se pueden revertir.</p>
   <div style="display:flex;gap:10px"><button class="btn" id="ok" style="flex:1">Pagar con creditos</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
   $("#ok").onclick = async () => {
     $("#ok").disabled = true;
-    const { error } = await sb.rpc("create_order", { p_product: id, p_player: $("#pid").value });
+    const { error } = await sb.rpc("create_order", { p_product: id, p_player: $("#pid").value, p_coupon: $("#cp").value.trim() || null });
     $("#ok").disabled = false;
     if (error) return toast(error.message, 1);
-    closeModal(); toast("Pedido creado. Lo veras en Mis pedidos"); go("pedidos");
+    closeModal(); toast("Pedido creado. Lo veras en Pedidos"); go("pedidos");
   };
 }
 
@@ -286,6 +309,19 @@ async function billetera() {
   };
 }
 
+// ---- Perfil ----
+async function perfil() {
+  const v = await vip();
+  $("#main").innerHTML = `<div class="glass edge card" style="max-width:520px;margin:auto">
+  <h2>${esc(me.username)}</h2><p style="color:var(--silver);margin:4px 0 8px">${esc(me.email)} - Region LATAM</p>${vipHtml(v)}
+  <p style="margin:12px 0;color:var(--silver)">Gastado en total: ${fmt(v.sp)} creditos</p>
+  <label>Cambiar nombre de usuario</label><input id="nu" value="${esc(me.username)}"><button class="btn" id="snu" style="margin-bottom:22px">Guardar nombre</button>
+  <label>Canjear tarjeta de regalo</label><input id="gc" placeholder="FD-XXXXXXXX" style="text-transform:uppercase"><button class="btn red" id="rg">Canjear codigo</button>
+  <a class="wa" id="wa2" href="${$("#wa").href}" target="_blank" rel="noopener">Soporte por el grupo de WhatsApp</a></div>`;
+  $("#snu").onclick = async () => { const { error } = await sb.rpc("set_username", { p_name: $("#nu").value }); if (error) return toast(error.message, 1); me.username = $("#nu").value.trim(); toast("Nombre actualizado"); perfil(); };
+  $("#rg").onclick = async () => { const { data, error } = await sb.rpc("redeem_gift", { p_code: $("#gc").value }); if (error) return toast(error.message, 1); toast("Canjeado: +" + fmt(data) + " creditos"); refreshBal(); $("#gc").value = ""; };
+}
+
 // ---- Pedidos ----
 async function pedidos() {
   const { data } = await sb.from("orders").select("*,products(name)").eq("user_id", me.id).order("created_at", { ascending: false });
@@ -294,19 +330,109 @@ async function pedidos() {
 }
 
 // ---- Admin (solo propietario; el servidor lo valida con RLS) ----
+let atab = "resumen";
+const rows = r => { if (r.error) toast(r.error.message, 1); return r.data || []; };
 async function admin() {
-  const [{ data: dep }, { data: ord }] = await Promise.all([
-    sb.from("deposits").select("*,profiles(email)").order("created_at", { ascending: false }).limit(50),
-    sb.from("orders").select("*,products(name),profiles(email)").order("created_at", { ascending: false }).limit(50)]);
-  $("#main").innerHTML = `<h2 class="sec" style="margin-top:0">Depositos</h2>` +
-   tbl(["Cliente", "Metodo", "Monto", "Referencia", "Estado", ""], (dep || []).map(d => [esc(d.profiles?.email), d.method, fmt(d.amount), esc(d.reference), tag(d.status),
-    d.status === "pendiente" ? `<button class="btn" style="padding:6px 12px" onclick="dec('${d.id}',true)">Aprobar</button> <button class="btn red" style="padding:6px 12px" onclick="dec('${d.id}',false)">Rechazar</button>` : ""])) +
-   `<h2 class="sec">Pedidos</h2>` +
-   tbl(["Cliente", "Producto", "ID jugador", "Estado", ""], (ord || []).map(o => [esc(o.profiles?.email), esc(o.products?.name), esc(o.player_id), tag(o.status),
-    ["completado", "reembolsado"].includes(o.status) ? "" : `<select onchange="ost('${o.id}',this.value)" style="margin:0;padding:6px"><option value="">Cambiar</option><option>procesando</option><option>completado</option><option>rechazado</option><option>reembolsado</option></select>`]));
+  const T = [["resumen", "Resumen"], ["depositos", "Depositos"], ["pedidos", "Pedidos"], ["clientes", "Clientes"], ["productos", "Productos"], ["cupones", "Cupones"], ["regalos", "Regalos"], ["ajustes", "Ajustes"]];
+  $("#main").innerHTML = `<div class="atabs">${T.map(t => `<button class="btn ghost ${atab == t[0] ? "on" : ""}" onclick="atab='${t[0]}';admin()">${t[1]}</button>`).join("")}</div><div id="ab"></div>`;
+  await ({ resumen: aRes, depositos: aDep, pedidos: aOrd, clientes: aCli, productos: aProd, cupones: aCup, regalos: aGif, ajustes: aSet })[atab]();
 }
-async function dec(id, ok) { const { error } = await sb.rpc("approve_deposit", { p_id: id, p_ok: ok }); error ? toast(error.message, 1) : (toast("Listo"), admin()); }
-async function ost(id, s) { if (!s) return; const { error } = await sb.rpc("set_order_status", { p_id: id, p_status: s }); error ? toast(error.message, 1) : (toast("Estado actualizado"), admin()); }
+async function aRes() {
+  const [p, d, o] = await Promise.all([sb.from("profiles").select("credits,role"), sb.from("deposits").select("status,amount"), sb.from("orders").select("status,price,created_at")]);
+  const P = rows(p), D = rows(d), O = rows(o), sum = (a, f) => a.reduce((x, y) => x + Number(f(y)), 0);
+  const st = [["Clientes", P.filter(x => x.role == "cliente").length], ["Creditos en circulacion", fmt(sum(P, x => x.credits))],
+    ["Depositos pendientes", D.filter(x => x.status == "pendiente").length], ["Pedidos pendientes", O.filter(x => x.status == "pendiente").length],
+    ["Ventas completadas", fmt(sum(O.filter(x => x.status == "completado"), x => x.price))], ["Pedidos totales", O.length]];
+  const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5); return [d.toLocaleDateString("es-CO", { weekday: "short" }), sum(O.filter(x => !["rechazado", "reembolsado"].includes(x.status) && new Date(x.created_at).toDateString() == d.toDateString()), x => x.price)]; });
+  const mx = Math.max(1, ...days.map(x => x[1]));
+  $("#ab").innerHTML = `<div class="glass chart">${days.map(x => `<div><i style="height:${Math.max(3, x[1] / mx * 80)}px"></i>${x[0]}<br>${fmt(x[1])}</div>`).join("")}</div><div class="grid">${st.map(x => `<div class="glass pack" style="cursor:default"><h3 style="color:var(--silver)">${x[0]}</h3><div class="pr">${x[1]}</div></div>`).join("")}</div>`;
+}
+async function aDep() {
+  const D = rows(await sb.from("deposits").select("*,profiles(email)").order("created_at", { ascending: false }).limit(100));
+  $("#ab").innerHTML = tbl(["Cliente", "Metodo", "Monto", "Referencia", "Estado", ""], D.map(d => [esc(d.profiles?.email), d.method, fmt(d.amount), esc(d.reference), tag(d.status),
+    d.status === "pendiente" ? `<button class="btn" style="padding:6px 12px" onclick="dec('${d.id}',true)">Aprobar</button> <button class="btn red" style="padding:6px 12px" onclick="dec('${d.id}',false)">Rechazar</button>` : ""]));
+}
+const csv = (name, head, data) => { const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`; const b = new Blob(["\ufeff" + [head, ...data].map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; a.click(); };
+let OF = "";
+async function aOrd() {
+  const O = rows(await sb.from("orders").select("*,products(name),profiles(email)").order("created_at", { ascending: false }).limit(300));
+  const L = O.filter(o => !OF || o.status == OF);
+  $("#ab").innerHTML = `<div style="display:flex;gap:10px;margin-bottom:12px"><select id="of" style="margin:0"><option value="">Todos los estados</option>${["pendiente", "procesando", "completado", "rechazado", "reembolsado"].map(x => `<option ${OF == x ? "selected" : ""}>${x}</option>`).join("")}</select><button class="btn ghost" id="ex" style="white-space:nowrap">Exportar CSV</button></div>` +
+  tbl(["Cliente", "Producto", "ID jugador", "Precio", "Estado", ""], L.map(o => [esc(o.profiles?.email), esc(o.products?.name), esc(o.player_id), fmt(o.price), tag(o.status),
+    ["completado", "reembolsado"].includes(o.status) ? "" : `<select onchange="ost('${o.id}',this.value)" style="margin:0;padding:6px"><option value="">Cambiar</option><option>procesando</option><option>completado</option><option>rechazado</option><option>reembolsado</option></select>`]));
+  $("#of").onchange = e => { OF = e.target.value; aOrd(); };
+  $("#ex").onclick = () => csv("pedidos.csv", ["Fecha", "Cliente", "Producto", "ID jugador", "Precio", "Estado"], L.map(o => [o.created_at, o.profiles?.email, o.products?.name, o.player_id, o.price, o.status]));
+}
+async function aCli() {
+  const C = rows(await sb.from("profiles").select("*").order("created_at", { ascending: false }));
+  $("#ab").innerHTML = `<div style="display:flex;gap:10px;margin-bottom:12px"><input id="cq" placeholder="Buscar por correo o usuario" style="margin:0"><button class="btn ghost" id="ex" style="white-space:nowrap">Exportar CSV</button></div><div id="ct"></div>`;
+  const draw = () => { const f = $("#cq").value.toLowerCase(); $("#ct").innerHTML = tbl(["Usuario", "Correo", "Saldo", "Estado", ""], C.filter(c => (c.email + c.username).toLowerCase().includes(f)).map(c => [esc(c.username), esc(c.email), fmt(c.credits), c.blocked ? tag("rechazado").replace("rechazado", "suspendido") : c.role,
+    `<button class="btn" style="padding:6px 12px" onclick="adj('${c.id}','${esc(c.email)}')">Saldo</button>` + (c.role == "admin" ? "" : ` <button class="btn ${c.blocked ? "" : "red"}" style="padding:6px 12px" onclick="blk('${c.id}',${!c.blocked})">${c.blocked ? "Reactivar" : "Suspender"}</button>`)])); };
+  draw(); $("#cq").oninput = draw;
+  $("#ex").onclick = () => csv("clientes.csv", ["Usuario", "Correo", "Saldo", "Rol", "Suspendido"], C.map(c => [c.username, c.email, c.credits, c.role, c.blocked]));
+}
+async function blk(id, b) { const { error } = await sb.rpc("admin_block", { p_user: id, p_blocked: b }); error ? toast(error.message, 1) : (toast(b ? "Cuenta suspendida" : "Cuenta reactivada"), aCli()); }
+function adj(id, email) {
+  modal(`<h3>Ajustar saldo</h3><p style="color:var(--silver);margin:8px 0 12px">${email}. Usa un numero negativo para restar.</p>
+  <input id="aa" type="number" step="0.01" placeholder="Creditos (ej. 5 o -2)"><input id="ar" placeholder="Motivo">
+  <div style="display:flex;gap:10px"><button class="btn" id="aok" style="flex:1">Aplicar</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+  $("#aok").onclick = async () => {
+    const { error } = await sb.rpc("admin_adjust", { p_user: id, p_amount: $("#aa").value, p_reason: $("#ar").value });
+    if (error) return toast(error.message, 1); closeModal(); toast("Saldo actualizado"); aCli();
+  };
+}
+async function aProd() {
+  const P = rows(await sb.from("products").select("*").order("sort"));
+  $("#ab").innerHTML = `<button class="btn red" style="margin-bottom:14px" onclick="newProd()">Anadir producto</button>` +
+    tbl(["Producto", "Diamantes", "Precio (creditos)", "Estado"], P.map(p => [esc(p.name), p.diamonds,
+      `<input type="number" step="0.01" value="${p.price}" style="width:90px;margin:0;padding:6px" onchange="updP('${p.id}',{price:this.value})">`,
+      `<button class="btn ${p.active ? "" : "ghost"}" style="padding:6px 12px" onclick="updP('${p.id}',{active:${!p.active}},1)">${p.active ? "Activo" : "Oculto"}</button>`]));
+}
+async function updP(id, v, re) { const { error } = await sb.from("products").update(v).eq("id", id); error ? toast(error.message, 1) : (toast("Guardado"), re && aProd()); }
+function newProd() {
+  modal(`<h3>Nuevo producto</h3><input id="pn" placeholder="Nombre (ej. 12000 Diamantes)" style="margin-top:12px"><input id="pd" type="number" placeholder="Cantidad de diamantes"><input id="pp" type="number" step="0.01" placeholder="Precio en creditos">
+  <div style="display:flex;gap:10px"><button class="btn" id="pok" style="flex:1">Guardar</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+  $("#pok").onclick = async () => {
+    const { error } = await sb.from("products").insert({ name: $("#pn").value.trim(), diamonds: $("#pd").value, price: $("#pp").value, sort: 99 });
+    if (error) return toast(error.message, 1); closeModal(); toast("Producto creado"); aProd();
+  };
+}
+const code = () => "FD-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+async function aCup() {
+  const C = rows(await sb.from("coupons").select("*").order("code"));
+  $("#ab").innerHTML = `<button class="btn red" style="margin-bottom:14px" id="nc">Crear cupon</button>` + tbl(["Codigo", "Descuento", "Usos", "Vence", ""], C.map(c => [c.code, c.percent + "%", c.used + "/" + (c.max_uses ?? "ilimitado"), c.expires_at ? dt(c.expires_at) : "nunca",
+    `<button class="btn ${c.active ? "" : "ghost"}" style="padding:6px 12px" onclick="tcp('${c.code}',${!c.active})">${c.active ? "Activo" : "Apagado"}</button>`]));
+  $("#nc").onclick = () => { modal(`<h3>Nuevo cupon</h3><input id="k1" placeholder="Codigo (ej. FRANK10)" style="margin-top:12px;text-transform:uppercase"><input id="k2" type="number" placeholder="Descuento en %"><input id="k3" type="number" placeholder="Usos maximos (vacio = ilimitado)"><label>Vencimiento (opcional)</label><input id="k4" type="date">
+    <div style="display:flex;gap:10px"><button class="btn" id="kok" style="flex:1">Crear</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></div>`);
+    $("#kok").onclick = async () => { const { error } = await sb.from("coupons").insert({ code: $("#k1").value.trim().toUpperCase(), percent: $("#k2").value, max_uses: $("#k3").value || null, expires_at: $("#k4").value || null }); if (error) return toast(error.message, 1); closeModal(); toast("Cupon creado"); aCup(); }; };
+}
+async function tcp(c, a) { const { error } = await sb.from("coupons").update({ active: a }).eq("code", c); error ? toast(error.message, 1) : aCup(); }
+async function aGif() {
+  const G = rows(await sb.from("gift_cards").select("*").order("created_at", { ascending: false }).limit(100));
+  $("#ab").innerHTML = `<div style="display:flex;gap:10px;margin-bottom:12px"><input id="ga" type="number" step="0.01" placeholder="Valor en creditos" style="margin:0"><button class="btn red" id="gn" style="white-space:nowrap">Generar</button></div>` +
+  tbl(["Codigo", "Valor", "Estado", ""], G.map(g => [g.code, fmt(g.amount), g.redeemed_by ? tag("rechazado").replace("rechazado", "canjeada") : tag("aprobado").replace("aprobado", "disponible"), g.redeemed_by ? "" : `<button class="btn ghost" style="padding:6px 12px" onclick="navigator.clipboard.writeText('${g.code}');toast('Codigo copiado')">Copiar</button>`]));
+  $("#gn").onclick = async () => { const { error } = await sb.from("gift_cards").insert({ code: code(), amount: $("#ga").value }); error ? toast(error.message, 1) : (toast("Tarjeta generada"), aGif()); };
+}
+async function aSet() {
+  const S = Object.fromEntries(rows(await sb.from("settings").select("*")).map(x => [x.key, x.value]));
+  $("#ab").innerHTML = `<div class="glass card"><label>Enlace del grupo de WhatsApp</label><input id="s1" value="${esc(S.whatsapp)}">
+  <label>Instrucciones de deposito (direccion USDT, datos CUP...)</label><input id="s2" value="${esc(S.deposit_info)}">
+  <label>Anuncio en la tienda (vacio = ninguno)</label><input id="s3" value="${esc(S.announcement)}">
+  <label>Cashback en cada compra (%)</label><input id="s4" type="number" min="0" max="50" value="${esc(S.cashback || 0)}">
+  <label>Modo mantenimiento</label><select id="s5"><option value="off">Apagado</option><option value="on" ${S.maintenance == "on" ? "selected" : ""}>Encendido (pausa las compras)</option></select>
+  <button class="btn" id="sv">Guardar ajustes</button></div>`;
+  $("#sv").onclick = async () => {
+    const { error } = await sb.from("settings").upsert([["whatsapp", "s1"], ["deposit_info", "s2"], ["announcement", "s3"], ["cashback", "s4"], ["maintenance", "s5"]].map(k => ({ key: k[0], value: $("#" + k[1]).value.trim() })));
+    error ? toast(error.message, 1) : toast("Ajustes guardados");
+  };
+}
+async function dec(id, ok) { const { error } = await sb.rpc("approve_deposit", { p_id: id, p_ok: ok }); error ? toast(error.message, 1) : (toast("Listo"), aDep()); }
+async function ost(id, s) { if (!s) return; const { error } = await sb.rpc("set_order_status", { p_id: id, p_status: s }); error ? toast(error.message, 1) : (toast("Estado actualizado"), aOrd()); }
+
+// ---- Particulas ----
+(() => { const c = $("#pc"), x = c.getContext("2d"); let w, h; const P = [], rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; }; rs(); addEventListener("resize", rs);
+  for (let i = 0; i < 40; i++) P.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 1.8 + .4, v: Math.random() * .4 + .1 });
+  (function f() { x.clearRect(0, 0, w, h); P.forEach(p => { p.y -= p.v; if (p.y < 0) { p.y = h; p.x = Math.random() * w; } x.fillStyle = "rgba(94,225,255,.55)"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); }); requestAnimationFrame(f); })(); })();
 
 // ---- Helpers ----
 const dt = d => new Date(d).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" });
